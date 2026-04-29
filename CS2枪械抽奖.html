@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CS2五人枪械轮盘</title>
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box;}
+        body{
+            display:flex;flex-direction:column;align-items:center;
+            background:#1a1a1a;color:#fff;padding:20px;
+            font-family:system-ui,微软雅黑,sans-serif;
+        }
+        h2{font-size:20px;margin-bottom:20px;color:#fcd000;text-align:center;}
+        .box{position:relative;width:90vw;max-width:360px;}
+        #wheel{width:100%;aspect-ratio:1/1;border-radius:50%;transition:all 4s cubic-bezier(0.2,0.8,0.2,1);}
+        #btn{
+            position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+            width:70px;height:70px;border-radius:50%;
+            background:#fcd000;color:#000;font-weight:bold;
+            border:none;font-size:15px;cursor:pointer;
+        }
+        .tip{margin-top:20px;font-size:20px;color:#fcd000;}
+    </style>
+</head>
+<body>
+    <h2>CS2 五人限定枪械轮盘</h2>
+    <div class="box">
+        <canvas id="wheel"></canvas>
+        <button id="btn">抽奖</button>
+    </div>
+    <div class="tip">结果：<span id="res">等待抽取</span></div>
+
+    <script>
+        // 5类枪械：冲锋枪/步枪/狙击/喷子/机枪
+        const list = [
+            {name:"冲锋枪",color:"#e74c3c"},
+            {name:"步枪",color:"#2ecc71"},
+            {name:"狙击枪",color:"#9b59b6"},
+            {name:"喷子",color:"#e67e22"},
+            {name:"机枪",color:"#34495e"}
+        ];
+        const canvas = document.getElementById("wheel");
+        const ctx = canvas.getContext("2d");
+        const btn = document.getElementById("btn");
+        const res = document.getElementById("res");
+        let size = Math.min(window.innerWidth*0.9,360);
+        canvas.width = size;
+        canvas.height = size;
+        let startAngle = 0;
+
+        function drawWheel(){
+            let piece = Math.PI * 2 / list.length;
+            let r = size / 2;
+            for(let i=0;i<list.length;i++){
+                ctx.beginPath();
+                ctx.moveTo(r,r);
+                ctx.arc(r,r,r,startAngle,startAngle+piece);
+                ctx.fillStyle = list[i].color;
+                ctx.fill();
+                ctx.strokeStyle="#fff";ctx.lineWidth=2;ctx.stroke();
+
+                ctx.save();
+                ctx.translate(r,r);
+                ctx.rotate(startAngle + piece/2);
+                ctx.font="bold 16px 微软雅黑";
+                ctx.fillStyle="#fff";
+                ctx.textAlign="center";
+                ctx.fillText(list[i].name,r*0.6,8);
+                ctx.restore();
+                startAngle += piece;
+            }
+        }
+        drawWheel();
+
+        let isRun = false;
+        btn.onclick = function(){
+            if(isRun)return;
+            isRun = true;
+            let randomIdx = Math.floor(Math.random()*list.length);
+            let piece = 360 / list.length;
+            let rotate = 360 * 5 + (randomIdx * piece);
+            canvas.style.transform = `rotate(${rotate}deg)`;
+            setTimeout(()=>{
+                res.innerText = list[randomIdx].name;
+                isRun = false;
+            },4000)
+        }
+    </script>
+</body>
+</html>
